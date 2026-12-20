@@ -34,7 +34,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 
 function Row({ label, value, href }: { label: string; value: string; href?: string }) {
   return (
-    <div className="flex items-start justify-between gap-2">
+    <div className="flex items-start gap-1">
       <div className="min-w-0">
         <dt className="text-xs text-muted-foreground">{label}</dt>
         <dd className="break-words text-sm">
@@ -63,8 +63,10 @@ export function Requisites({ order }: { order: Order }) {
         {payer.isFictional && (
           <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">{payer.note}</p>
         )}
-        <dl className="flex flex-col gap-2">
-          <Row label="Плательщик" value={payer.name} />
+        <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Row label="Плательщик" value={payer.name} />
+          </div>
           <Row label="ИНН" value={payer.inn} />
           <Row label="КПП" value={payer.kpp} />
           <Row label="Адрес" value={payer.address} />
@@ -72,7 +74,7 @@ export function Requisites({ order }: { order: Order }) {
         </dl>
         <div className="border-t pt-4">
           <h3 className="mb-2 text-sm font-medium">Ваш менеджер</h3>
-          <dl className="flex flex-col gap-2">
+          <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
             <Row label="Имя" value={manager.name} />
             <Row
               label="Телефон"

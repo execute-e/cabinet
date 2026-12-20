@@ -69,6 +69,9 @@ const TD = "px-3 py-4";
 // * all columns left-aligned by design request; tabular-nums keeps digits even
 const ETA_CELL = "pr-0";
 
+// * every ETA ends with "после оплаты"; it moves to the column header instead of repeating in each row
+const shortEta = (eta: string) => eta.replace(/\s*после оплаты$/i, "");
+
 const Unpriced = () => <span className="text-muted-foreground">ищем у поставщика</span>;
 
 function Price({ item }: { item: OrderItem }) {
@@ -100,37 +103,19 @@ export function OrderItems({ order }: { order: Order }) {
                 <p className="text-sm text-muted-foreground">{item.clientName}</p>
               </div>
               <Offer item={item} order={order} />
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Кол-во</dt>
-                <dd className="tabular-nums">
+              {/* * one line "qty × price ... sum" instead of a 4-row list keeps the mobile page short */}
+              <div className="flex items-baseline justify-between gap-3 border-t pt-3 text-sm tabular-nums">
+                <span className="text-muted-foreground">
                   {item.quantity} {item.unit}
-                </dd>
-                {isPriced(item) ? (
-                  <>
-                    <dt className="text-muted-foreground">Цена</dt>
-                    <dd className="tabular-nums">
-                      <Price item={item} />
-                    </dd>
-                    <dt className="text-muted-foreground">Сумма</dt>
-                    <dd className="font-medium tabular-nums">
-                      <Sum item={item} />
-                    </dd>
-                  </>
-                ) : (
-                  <>
-                    <dt className="text-muted-foreground">Цена и сумма</dt>
-                    <dd>
-                      <Unpriced />
-                    </dd>
-                  </>
-                )}
-                {item.shippingEta && (
-                  <>
-                    <dt className="text-muted-foreground">Срок</dt>
-                    <dd>{item.shippingEta}</dd>
-                  </>
-                )}
-              </dl>
+                  {isPriced(item) && <> × {formatKopecks(item.unitPriceKopecks)}</>}
+                </span>
+                <span className="font-medium">
+                  <Sum item={item} />
+                </span>
+              </div>
+              {item.shippingEta && (
+                <p className="-mt-2 text-xs text-muted-foreground">Срок после оплаты: {shortEta(item.shippingEta)}</p>
+              )}
             </li>
           ))}
         </ul>
@@ -149,10 +134,10 @@ export function OrderItems({ order }: { order: Order }) {
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th className={cn(TH, "pl-0")}>№</th>
               <th className={TH}>Товар</th>
-              <th className={cn(TH)}>Кол-во</th>
-              <th className={cn(TH)}>Цена</th>
-              <th className={cn(TH)}>Сумма</th>
-              <th className={cn(TH, ETA_CELL)}>Срок</th>
+              <th className={TH}>Кол-во</th>
+              <th className={TH}>Цена</th>
+              <th className={TH}>Сумма</th>
+              <th className={cn(TH, ETA_CELL)}>Срок после оплаты</th>
             </tr>
           </thead>
           <tbody>
@@ -185,7 +170,7 @@ export function OrderItems({ order }: { order: Order }) {
                     <td className={cn(TD, "text-muted-foreground")} aria-label="Сумма не определена">—</td>
                   </>
                 )}
-                <td className={cn(TD, ETA_CELL, "text-muted-foreground")}>{item.shippingEta ?? "—"}</td>
+                <td className={cn(TD, ETA_CELL, "text-muted-foreground")}>{item.shippingEta ? shortEta(item.shippingEta) : "—"}</td>
               </tr>
             ))}
           </tbody>
