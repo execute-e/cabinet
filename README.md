@@ -30,7 +30,7 @@ Next.js 16 (App Router), TypeScript, TanStack Query, Tailwind 4, shadcn/ui (radi
 Нужны Node.js 20.9+ и pnpm (`corepack enable` или `npm i -g pnpm`). Переменные окружения и база не нужны: данные отдаются из `mocks/`.
 
 ```bash
-git clone <url-репозитория> cabinet
+git clone https://github.com/execute-e/cabinet.git
 cd cabinet
 pnpm install
 pnpm dev
