@@ -46,6 +46,7 @@ function Offer({ item, order }: { item: OrderItem; order: Order }) {
             <AnswerClarificationButton
               orderId={order.number}
               items={order.items}
+              manager={order.manager}
               trigger={
                 <button
                   type="button"

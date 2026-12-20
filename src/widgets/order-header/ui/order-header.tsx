@@ -31,7 +31,7 @@ export function OrderHeader({ order, state }: OrderHeaderProps) {
 
   let cta: React.ReactNode = null;
   if (order.processingStatus === "clarification") {
-    cta = <AnswerClarificationButton orderId={order.number} items={order.items} className="w-full sm:w-auto" />;
+    cta = <AnswerClarificationButton orderId={order.number} items={order.items} manager={order.manager} className="w-full sm:w-auto" />;
   } else if (order.paymentStatus === "overdue") {
     cta = (
       <>
