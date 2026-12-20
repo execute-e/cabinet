@@ -25,7 +25,7 @@ export function OrderSummary({ order }: { order: Order }) {
         </p>
         {cancelled && unpricedCount > 0 && (
           <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-            Заявка отменена: {unpricedCount} {positions(unpricedCount)} не подобрано.
+            Заявка отменена, не подобрано позиций: {unpricedCount}.
           </p>
         )}
         {!cancelled && !isFinal && pricedCount > 0 && (

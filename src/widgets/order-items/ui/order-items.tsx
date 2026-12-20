@@ -13,7 +13,7 @@ const lineSum = (item: OrderItem) =>
 function Offer({ item, order }: { item: OrderItem; order: Order }) {
   const meta = ITEM_STATUS_META[item.status];
   const cancelled = order.processingStatus === "cancelled";
-  if (item.status === "matched") {
+  if (item.status === "matched" && (isPriced(item) || item.supplierName)) {
     return (
       <div>
         <p className="text-xs text-muted-foreground">Мы предлагаем</p>
@@ -173,10 +173,9 @@ export function OrderItems({ order }: { order: Order }) {
                     </td>
                   </>
                 ) : (
-                  // * dashes keep the price/sum columns aligned; the "searching" badge already explains why
-                  <>
-                    <td className={cn(TD, "text-muted-foreground")} aria-label="Цена не определена">—</td>
-                    <td className={cn(TD, "text-muted-foreground")} aria-label="Сумма не определена">—</td>
+                                  <>
+                    <td className={cn(TD, "text-muted-foreground")}><Unpriced cancelled={cancelled} /></td>
+                    <td className={cn(TD, "text-muted-foreground")}><Unpriced cancelled={cancelled} /></td>
                   </>
                 )}
                 <td className={cn(TD, ETA_CELL, "text-muted-foreground")}>{item.shippingEta ? shortEta(item.shippingEta) : "—"}</td>

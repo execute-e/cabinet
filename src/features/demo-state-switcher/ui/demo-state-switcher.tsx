@@ -4,6 +4,7 @@ import { ROUTES } from "@/src/shared/const/routes";
 import {
   DEFAULT_DEMO_STATE,
   DEMO_STATE_OPTIONS,
+  normalizeDemoState,
 } from "@/src/shared/const/demo-states";
 import { ChevronDown, FlaskConical } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -17,7 +18,7 @@ interface DemoStateSwitcherProps {
 // * floating so it takes no space in the actual page layout
 export function DemoStateSwitcher({ orderId, state }: DemoStateSwitcherProps) {
   const router = useRouter();
-  const current = state ?? DEFAULT_DEMO_STATE;
+  const current = normalizeDemoState(state);
 
   return (
     <div className="fixed right-3 bottom-3 z-50 print:hidden">

@@ -41,6 +41,12 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
 
   const questions = items.filter((i) => i.status === "clarification");
 
+  // * browsers normalize CRLF to LF on insert, so compare the normalized length with the free space
+  const checkOverflow = (el: HTMLTextAreaElement, incoming: string) => {
+    const free = ANSWER_MAX_LENGTH - (el.value.length - (el.selectionEnd - el.selectionStart));
+    if (incoming.replace(/\r\n/g, "\n").length > free) setTruncated(true);
+  };
+
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) {
@@ -96,12 +102,8 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
               setAnswer(e.target.value);
               if (e.target.value.length < ANSWER_MAX_LENGTH) setTruncated(false);
             }}
-            onPaste={(e) => {
-              const el = e.currentTarget;
-              const pasted = e.clipboardData.getData("text").length;
-              const free = ANSWER_MAX_LENGTH - (el.value.length - (el.selectionEnd - el.selectionStart));
-              if (pasted > free) setTruncated(true);
-            }}
+            onPaste={(e) => checkOverflow(e.currentTarget, e.clipboardData.getData("text"))}
+            onDrop={(e) => checkOverflow(e.currentTarget, e.dataTransfer.getData("text"))}
             disabled={isPending}
             placeholder="Ваш ответ"
             aria-label="Ваш ответ"

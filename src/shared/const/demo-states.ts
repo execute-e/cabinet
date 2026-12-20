@@ -14,3 +14,10 @@ export const DEMO_STATE_OPTIONS = [
 ] as const;
 
 export type DemoStateId = (typeof DEMO_STATE_OPTIONS)[number]["id"];
+
+export const isDemoState = (value: string | null | undefined): value is DemoStateId =>
+  DEMO_STATE_OPTIONS.some((o) => o.id === value);
+
+// * unknown or missing state falls back to the default so UI and data never disagree
+export const normalizeDemoState = (value: string | null | undefined): DemoStateId =>
+  isDemoState(value) ? value : DEFAULT_DEMO_STATE;

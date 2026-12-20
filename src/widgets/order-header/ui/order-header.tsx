@@ -1,4 +1,5 @@
 import {
+  PAYMENT_STATUS_META,
   PROCESSING_STATUS_META,
   StatusBadge,
   type Order,
@@ -57,7 +58,12 @@ export function OrderHeader({ order, state }: OrderHeaderProps) {
           <span className="text-sm text-muted-foreground">от {formatDate(order.createdAt)}</span>
           <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
         </div>
-        <p className="text-sm sm:text-base">{meta.description}</p>
+        {/* * overdue invoice: the invoiced-step text would promise fixed prices */}
+        <p className="text-sm sm:text-base">
+          {order.processingStatus === "invoiced" && order.paymentStatus === "overdue"
+            ? PAYMENT_STATUS_META.overdue.description
+            : meta.description}
+        </p>
         {order.processingStatus === "cancelled" && order.cancelReason && (
           <p className="text-sm text-muted-foreground">{order.cancelReason}</p>
         )}

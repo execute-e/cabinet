@@ -1,3 +1,4 @@
+import { getOrderTotals } from "@/src/entities/order";
 import type {
   DemoStateInfo,
   Invoice,
@@ -7,7 +8,7 @@ import type {
   PaymentStatus,
   ProcessingStatus,
 } from "@/src/entities/order";
-import { DEFAULT_DEMO_STATE, DEMO_STATE_OPTIONS, type DemoStateId } from "@/src/shared/const/demo-states";
+import { DEMO_STATE_OPTIONS, normalizeDemoState, type DemoStateId } from "@/src/shared/const/demo-states";
 import raw from "./order.json";
 
 // * the training data as given: 9 lines matched, 1 waiting, invoice issued, unpaid
@@ -87,14 +88,8 @@ const HISTORY: Record<ProcessingStatus, OrderEvent[]> = {
   ],
 };
 
-// * same rule as getOrderTotals: only matched lines with a price count
-const invoiceTotalKopecks = baseItems.reduce(
-  (sum, item) =>
-    item.status === "matched" && item.unitPriceKopecks !== null
-      ? sum + item.quantity * item.unitPriceKopecks
-      : sum,
-  0,
-);
+// * same rule as the page summary: only priced lines count
+const invoiceTotalKopecks = getOrderTotals({ items: baseItems } as Order).totalKopecks;
 
 const invoice = (paidKopecks = 0, dueAt = t("24T23:59")): Invoice => ({
   number: raw.invoice.number,
@@ -187,9 +182,8 @@ export const DEMO_STATE_LIST: DemoStateInfo[] = [...DEMO_STATE_OPTIONS];
 
 export function buildDemoOrder(stateId?: string | null): Order | null {
   // * unknown state falls back to the default instead of a misleading 404
-  const state =
-    DEMO_STATES.find((s) => s.id === stateId) ??
-    DEMO_STATES.find((s) => s.id === DEFAULT_DEMO_STATE);
+  const id = normalizeDemoState(stateId);
+  const state = DEMO_STATES.find((s) => s.id === id);
   if (!state) return null;
 
   const history = HISTORY[state.processingStatus];

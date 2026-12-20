@@ -1,5 +1,6 @@
 import {
   PROCESSING_FLOW,
+  PAYMENT_STATUS_META,
   PROCESSING_STATUS_META,
   TONE_CLASSES,
   type Order,
@@ -95,7 +96,7 @@ export function OrderTimeline({ order }: OrderTimelineProps) {
                   )}
                   {state === "current" && (
                     <p className="mt-1 text-sm text-muted-foreground">{s === "invoiced" && order.paymentStatus === "overdue"
-                        ? "Срок оплаты счёта истёк. Для продолжения нужно обновить счёт."
+                        ? PAYMENT_STATUS_META.overdue.description
                         : meta.description}
                     </p>
                   )}

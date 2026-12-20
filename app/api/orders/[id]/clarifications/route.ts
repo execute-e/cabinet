@@ -16,6 +16,6 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/orders/[id]
     return NextResponse.json({ statusCode: 400, message: error, error: "Bad Request" }, { status: 400 });
   }
 
-  // * mock: a real backend would forward the answer to the manager
-  return NextResponse.json({ ok: true }, { status: 202 });
+  // * mock: a real backend would forward the answer and move the order to sourcing
+  return NextResponse.json({ ok: true, nextState: "sourcing" }, { status: 202 });
 }
