@@ -94,7 +94,10 @@ export function OrderTimeline({ order }: OrderTimelineProps) {
                     <p className="text-xs text-muted-foreground">{formatDateTime(time)}</p>
                   )}
                   {state === "current" && (
-                    <p className="mt-1 text-sm text-muted-foreground">{meta.description}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{s === "invoiced" && order.paymentStatus === "overdue"
+                        ? "Срок оплаты счёта истёк. Для продолжения нужно обновить счёт."
+                        : meta.description}
+                    </p>
                   )}
                 </div>
               </li>

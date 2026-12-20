@@ -12,11 +12,12 @@ const lineSum = (item: OrderItem) =>
 
 function Offer({ item, order }: { item: OrderItem; order: Order }) {
   const meta = ITEM_STATUS_META[item.status];
-  if (item.status === "matched" && item.supplierName) {
+  const cancelled = order.processingStatus === "cancelled";
+  if (item.status === "matched") {
     return (
       <div>
         <p className="text-xs text-muted-foreground">Мы предлагаем</p>
-        <p className="font-medium">{item.supplierName}</p>
+        {item.supplierName && <p className="font-medium">{item.supplierName}</p>}
         {item.supplierSku && (
           <p className="text-xs text-muted-foreground">Арт. {item.supplierSku}</p>
         )}
@@ -25,9 +26,13 @@ function Offer({ item, order }: { item: OrderItem; order: Order }) {
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+      {cancelled && item.status === "pending" ? (
+        <StatusBadge tone="neutral">Не подобрано</StatusBadge>
+      ) : (
+        <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+      )}
       {item.status === "pending" && item.note && <p className="text-sm text-muted-foreground">{item.note}</p>}
-      {order.invoice && (
+      {order.invoice && !isPriced(item) && !cancelled && (
         <p className="text-xs text-muted-foreground">Не вошла в счёт {order.invoice.number}, выставим отдельный</p>
       )}
       {item.status === "clarification" && item.note && (
@@ -73,19 +78,22 @@ const ETA_CELL = "pr-0";
 // * every ETA ends with "после оплаты"; it moves to the column header instead of repeating in each row
 const shortEta = (eta: string) => eta.replace(/\s*после оплаты$/i, "");
 
-const Unpriced = () => <span className="text-muted-foreground">ищем у поставщика</span>;
+const Unpriced = ({ cancelled }: { cancelled: boolean }) => (
+  <span className="text-muted-foreground">{cancelled ? "не подобрано, заявка отменена" : "ищем у поставщика"}</span>
+);
 
-function Price({ item }: { item: OrderItem }) {
-  return isPriced(item) ? <>{formatKopecks(item.unitPriceKopecks)}</> : <Unpriced />;
+function Price({ item, cancelled }: { item: OrderItem; cancelled: boolean }) {
+  return isPriced(item) ? <>{formatKopecks(item.unitPriceKopecks)}</> : <Unpriced cancelled={cancelled} />;
 }
 
-function Sum({ item }: { item: OrderItem }) {
+function Sum({ item, cancelled }: { item: OrderItem; cancelled: boolean }) {
   const sum = lineSum(item);
-  return sum === null ? <Unpriced /> : <>{formatKopecks(sum)}</>;
+  return sum === null ? <Unpriced cancelled={cancelled} /> : <>{formatKopecks(sum)}</>;
 }
 
 export function OrderItems({ order }: { order: Order }) {
   const { pricedCount, totalCount } = getOrderTotals(order);
+  const cancelled = order.processingStatus === "cancelled";
 
   return (
     <Card>
@@ -111,7 +119,7 @@ export function OrderItems({ order }: { order: Order }) {
                   {isPriced(item) && <> × {formatKopecks(item.unitPriceKopecks)}</>}
                 </span>
                 <span className="font-medium">
-                  <Sum item={item} />
+                  <Sum item={item} cancelled={cancelled} />
                 </span>
               </div>
               {item.shippingEta && (
@@ -158,10 +166,10 @@ export function OrderItems({ order }: { order: Order }) {
                 {isPriced(item) ? (
                   <>
                     <td className={cn(TD, "whitespace-nowrap tabular-nums")}>
-                      <Price item={item} />
+                      <Price item={item} cancelled={cancelled} />
                     </td>
                     <td className={cn(TD, "font-medium whitespace-nowrap tabular-nums")}>
-                      <Sum item={item} />
+                      <Sum item={item} cancelled={cancelled} />
                     </td>
                   </>
                 ) : (

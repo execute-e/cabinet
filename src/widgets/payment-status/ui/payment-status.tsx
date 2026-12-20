@@ -11,6 +11,7 @@ export function PaymentStatus({ order }: PaymentStatusProps) {
   const meta = PAYMENT_STATUS_META[order.paymentStatus];
   const { invoice } = order;
   const overdue = order.paymentStatus === "overdue";
+  const cancelled = order.processingStatus === "cancelled";
 
   return (
     <Card>
@@ -20,7 +21,9 @@ export function PaymentStatus({ order }: PaymentStatusProps) {
       <CardContent className="grid gap-4">
         <div className="grid gap-2">
           <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
-          <p className="text-sm text-muted-foreground">{meta.description}</p>
+          <p className="text-sm text-muted-foreground">
+            {cancelled && !invoice ? "Оплата не требуется: заявка отменена." : meta.description}
+          </p>
         </div>
 
         {invoice ? (
@@ -64,9 +67,11 @@ export function PaymentStatus({ order }: PaymentStatusProps) {
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Счёт будет выставлен после подбора всех позиций.
-          </p>
+          !cancelled && (
+            <p className="text-sm text-muted-foreground">
+              Счёт будет выставлен, когда менеджер завершит подбор позиций.
+            </p>
+          )
         )}
       </CardContent>
     </Card>

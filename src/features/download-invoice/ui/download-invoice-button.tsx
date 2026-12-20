@@ -1,6 +1,7 @@
-import { getInvoiceUrl, type Invoice } from "@/src/entities/order";
+import type { Invoice } from "@/src/entities/order";
 import { Button } from "@/src/shared/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/src/shared/components/ui/tooltip";
+import { BACKEND_ROUTES, NEXT_API_BASE_URL } from "@/src/shared/const/backend-routes";
 import { cn } from "@/src/shared/lib/utils";
 import { Download } from "lucide-react";
 
@@ -33,14 +34,14 @@ export function DownloadInvoiceButton({
             </Button>
           </span>
         </TooltipTrigger>
-        <TooltipContent>Счёт появится после подбора всех позиций</TooltipContent>
+        <TooltipContent>Счёт появится, когда менеджер его выставит</TooltipContent>
       </Tooltip>
     );
   }
 
   return (
     <Button asChild variant={variant} className={className}>
-      <a href={getInvoiceUrl(orderId, state)} download={`schet-${invoice.number}.pdf`}>
+      <a href={`${NEXT_API_BASE_URL}${BACKEND_ROUTES.orderInvoice(orderId, state)}`} download={`schet-${invoice.number}.pdf`}>
         <Download />
         {LABEL}
       </a>

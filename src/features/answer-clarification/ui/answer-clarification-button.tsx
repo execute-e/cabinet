@@ -36,8 +36,8 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
   const { mutate, isPending, isError, error: submitError, reset } = useAnswerClarification(orderId);
   const validationError = validateAnswer(answer);
   const shownError = touched ? validationError : null;
-  const isAtLimit = answer.length >= ANSWER_MAX_LENGTH;
-  // * counter warns early: yellow from 80% of the limit, red from 90%
+  // * set only when a paste really overflowed; reaching the limit by typing cuts nothing
+  const [truncated, setTruncated] = useState(false);
 
   const questions = items.filter((i) => i.status === "clarification");
 
@@ -46,6 +46,7 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
     if (!next) {
       reset();
       setTouched(false);
+      setTruncated(false);
     }
   };
 
@@ -58,6 +59,7 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
         toast.success("Ответ отправлен менеджеру");
         setAnswer("");
         setTouched(false);
+        setTruncated(false);
         setOpen(false);
       },
     });
@@ -90,7 +92,17 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
           </ul>
           <Textarea
             value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
+            onChange={(e) => {
+              setAnswer(e.target.value);
+              if (e.target.value.length < ANSWER_MAX_LENGTH) setTruncated(false);
+            }}
+            onPaste={(e) => {
+              const el = e.currentTarget;
+              const pasted = e.clipboardData.getData("text").length;
+              const free = ANSWER_MAX_LENGTH - (el.value.length - (el.selectionEnd - el.selectionStart));
+              if (pasted > free) setTruncated(true);
+            }}
+            disabled={isPending}
             placeholder="Ваш ответ"
             aria-label="Ваш ответ"
             rows={4}
@@ -115,7 +127,7 @@ export function AnswerClarificationButton({ orderId, items, manager, className, 
             </p>
           </div>
           {/* * maxLength silently cuts pasted text; a long answer is usually a conversation, so offer the phone */}
-          {isAtLimit && (
+          {truncated && (
             <p role="status" className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
               Кажется, ответ получается слишком длинным, и часть текста могла не поместиться. Проще обсудить
               голосом: позвоните менеджеру по номеру{" "}

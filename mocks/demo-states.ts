@@ -87,6 +87,15 @@ const HISTORY: Record<ProcessingStatus, OrderEvent[]> = {
   ],
 };
 
+// * same rule as getOrderTotals: only matched lines with a price count
+const invoiceTotalKopecks = baseItems.reduce(
+  (sum, item) =>
+    item.status === "matched" && item.unitPriceKopecks !== null
+      ? sum + item.quantity * item.unitPriceKopecks
+      : sum,
+  0,
+);
+
 const invoice = (paidKopecks = 0, dueAt = t("24T23:59")): Invoice => ({
   number: raw.invoice.number,
   filename: raw.invoice.filename,
@@ -94,7 +103,7 @@ const invoice = (paidKopecks = 0, dueAt = t("24T23:59")): Invoice => ({
   note: raw.invoice.note,
   issuedAt: t("19T17:30"),
   dueAt,
-  amountKopecks: raw.totalKopecks,
+  amountKopecks: invoiceTotalKopecks,
   paidKopecks,
 });
 
@@ -141,7 +150,7 @@ export const DEMO_STATES: DemoState[] = [
     processingStatus: "invoiced",
     paymentStatus: "partial",
     items: itemsAfterAnswer,
-    invoice: invoice(5_000_000),
+    invoice: invoice(Math.round(invoiceTotalKopecks / 2)),
   },
   {
     id: "overdue",
@@ -155,14 +164,14 @@ export const DEMO_STATES: DemoState[] = [
     processingStatus: "assembling",
     paymentStatus: "paid",
     items: itemsAfterAnswer,
-    invoice: invoice(raw.totalKopecks),
+    invoice: invoice(invoiceTotalKopecks),
   },
   {
     id: "shipped",
     processingStatus: "shipped",
     paymentStatus: "paid",
     items: itemsAfterAnswer,
-    invoice: invoice(raw.totalKopecks),
+    invoice: invoice(invoiceTotalKopecks),
   },
   {
     id: "cancelled",
@@ -177,8 +186,10 @@ export const DEMO_STATES: DemoState[] = [
 export const DEMO_STATE_LIST: DemoStateInfo[] = [...DEMO_STATE_OPTIONS];
 
 export function buildDemoOrder(stateId?: string | null): Order | null {
+  // * unknown state falls back to the default instead of a misleading 404
   const state =
-    DEMO_STATES.find((s) => s.id === (stateId || DEFAULT_DEMO_STATE)) ?? null;
+    DEMO_STATES.find((s) => s.id === stateId) ??
+    DEMO_STATES.find((s) => s.id === DEFAULT_DEMO_STATE);
   if (!state) return null;
 
   const history = HISTORY[state.processingStatus];

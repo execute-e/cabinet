@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/src/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/src/shared/components/ui/card";
@@ -9,13 +10,18 @@ import type { Order } from "@/src/entities/order";
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1500);
     } catch {
-      // * clipboard can be blocked (insecure context); silently skip
+      // * clipboard can be blocked (insecure context)
+      toast.error("Не удалось скопировать");
     }
   };
 

@@ -1,3 +1,4 @@
+import { DEMO_ORDER_ID } from "@/src/shared/const/routes";
 import { buildDemoOrder } from "@/mocks/demo-states";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -6,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/orders/[id]">) {
   const { id } = await ctx.params;
   const state = req.nextUrl.searchParams.get("state");
-  const order = id === "853933" ? buildDemoOrder(state) : null;
+  const order = id === DEMO_ORDER_ID ? buildDemoOrder(state) : null;
 
   if (!order) {
     return NextResponse.json(

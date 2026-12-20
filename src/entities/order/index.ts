@@ -1,4 +1,4 @@
-export { OrderApi, getOrderById, getInvoiceUrl } from "./api/order-api";
+export { OrderApi, getOrderById } from "./api/order-api";
 export { useOrder } from "./hooks/useOrder";
 export { getOrderTotals, isPriced } from "./lib/totals";
 export { ANSWER_MAX_LENGTH, validateAnswer } from "./lib/clarification-answer";

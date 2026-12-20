@@ -26,7 +26,7 @@ export function OrderPage({ id }: OrderPageProps) {
       <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 md:py-10">
         {isLoading ? (
           <OrderPageSkeleton />
-        ) : error || !order ? (
+        ) : !order ? (
           <div role="alert" className="rounded-xl border bg-card p-8 text-center">
             <h1 className="text-lg font-semibold">
               {isNotFoundError(error) ? "Заявка не найдена" : "Не удалось загрузить заявку"}
@@ -37,6 +37,12 @@ export function OrderPage({ id }: OrderPageProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-4 md:gap-6">
+            {/* * background refetch failed: keep showing cached data instead of the error screen */}
+            {error && (
+              <p role="status" className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
+                Не удалось обновить данные, показана последняя загруженная версия.
+              </p>
+            )}
             <OrderHeader order={order} state={state} />
             {/* * two independent axes side by side: where the order is and what's with the money */}
             <div className="grid gap-4 md:grid-cols-2 md:gap-6">

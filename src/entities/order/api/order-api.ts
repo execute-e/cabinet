@@ -19,6 +19,3 @@ export const OrderApi = {
 export async function getOrderById(id: string, state?: string) {
   return nextApi.get<Order>(BACKEND_ROUTES.order(id, state));
 }
-
-export const getInvoiceUrl = (id: string, state?: string) =>
-  BACKEND_ROUTES.orderInvoice(id, state);

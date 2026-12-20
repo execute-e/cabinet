@@ -8,6 +8,7 @@ const positions = (n: number) => pluralize(n, "позиция", "позиции"
 const isOne = (n: number) => n % 10 === 1 && n % 100 !== 11;
 
 export function OrderSummary({ order }: { order: Order }) {
+  const cancelled = order.processingStatus === "cancelled";
   const { totalKopecks, pricedCount, totalCount, unpricedCount, isFinal } = getOrderTotals(order);
 
   return (
@@ -15,14 +16,19 @@ export function OrderSummary({ order }: { order: Order }) {
       <CardContent className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">{order.invoice && pricedCount > 0 ? "Сумма счёта" : "Итого по подобранным"}</p>
         {pricedCount === 0 ? (
-          <p className="text-lg font-semibold">Цены появятся после подбора</p>
+          <p className="text-lg font-semibold">{cancelled ? "Цены не определены" : "Цены появятся после подбора"}</p>
         ) : (
           <p className="text-2xl font-semibold tabular-nums">{formatKopecks(totalKopecks)}</p>
         )}
         <p className="text-sm text-muted-foreground tabular-nums">
-          {pricedCount} из {totalCount} позиций
+          {pricedCount} из {totalCount} {pluralize(totalCount, "позиции", "позиций", "позиций")}
         </p>
-        {!isFinal && pricedCount > 0 && (
+        {cancelled && unpricedCount > 0 && (
+          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+            Заявка отменена: {unpricedCount} {positions(unpricedCount)} не подобрано.
+          </p>
+        )}
+        {!cancelled && !isFinal && pricedCount > 0 && (
           <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
             {order.invoice ? (
               // * the invoice amount is fixed, so the rest goes to a separate invoice, not "added later"
