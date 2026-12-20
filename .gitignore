@@ -40,3 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 materials/
+
+# local notes
+CLAUDE.md
+AGENTS.md
+PLAN.md
+README.md
+.claude/
