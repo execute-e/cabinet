@@ -23,7 +23,7 @@ export function OrderPage({ id }: OrderPageProps) {
   return (
     <>
       <DemoStateSwitcher orderId={id} state={state} />
-      <main className="mx-auto max-w-5xl px-4 py-6 md:py-10">
+      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 md:py-10">
         {isLoading ? (
           <OrderPageSkeleton />
         ) : error || !order ? (
@@ -36,10 +36,10 @@ export function OrderPage({ id }: OrderPageProps) {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 md:gap-6">
             <OrderHeader order={order} state={state} />
             {/* * two independent axes side by side: where the order is and what's with the money */}
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-6">
               <OrderTimeline order={order} />
               <PaymentStatus order={order} />
             </div>
@@ -55,9 +55,9 @@ export function OrderPage({ id }: OrderPageProps) {
 
 function OrderPageSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Загрузка заявки" className="flex flex-col gap-6">
+    <div aria-busy="true" aria-label="Загрузка заявки" className="flex flex-col gap-4 md:gap-6">
       <Skeleton className="h-36 w-full rounded-xl" />
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
         <Skeleton className="h-64 rounded-xl" />
         <Skeleton className="h-64 rounded-xl" />
       </div>
